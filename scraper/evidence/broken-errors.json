@@ -1,0 +1,7 @@
+[
+  {
+    "url": "https://books.toscrape.com/catalogue/local-failure-check/index.html",
+    "reason": "simulated missing page; no HTTP request sent",
+    "kind": "fetch"
+  }
+]

@@ -51,3 +51,28 @@ python -m src.main --include-broken-test
 ```
 
 The extra URL simulates a missing book locally. It leaves the 60 real records intact and produces one failure in the report. For the clean report, run the normal command again.
+
+## Verified run
+
+The robots check returned HTTP 404 on 2026-12-02T14:54:35.322058+00:00. No robots file found. The clean run produced 60 records. The second run made zero network requests, used 63 cache hits and reproduced the same file byte for byte. The local failure check retained all 60 records and logged one failure.
+
+```json
+{
+  "started_at": "2026-12-02T14:54:29.945367+00:00",
+  "catalogue_pages": 3,
+  "discovered": 60,
+  "detail_pages": 60,
+  "unique_urls": 60,
+  "invalid_records": 0,
+  "failed_pages": 0,
+  "duration_seconds": 43.116,
+  "pages_fetched": 63,
+  "cache_hits": 0,
+  "http_requests": 64,
+  "retries": 0,
+  "valid_records": 60,
+  "robots_result": "HTTP 404 on 2026-12-02T14:54:35.322058+00:00"
+}
+```
+
+[Three sample records](evidence/books.sample.json) · [Cached run](evidence/cached.json) · [Failure report](evidence/broken.json) · [Recorded error](evidence/broken-errors.json)
