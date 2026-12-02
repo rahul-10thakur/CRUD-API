@@ -1,0 +1,42 @@
+name: Verify W5 scraper
+on:
+  pull_request:
+    paths:
+      - 'scraper/**'
+      - '.github/workflows/w5-scraper.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: scraper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Verify clean, cached and failure-isolation runs
+        run: |
+          python -m src.main
+          mkdir -p evidence
+          cp output/run-report.json evidence/clean.json
+          cp output/books.json evidence/books.json
+          python -m src.main
+          cmp output/books.json evidence/books.json
+          cp output/run-report.json evidence/cached.json
+          python -m src.main --include-broken-test
+          cmp output/books.json evidence/books.json
+          cp output/run-report.json evidence/broken.json
+          cp output/errors.json evidence/broken-errors.json
+          python -c "import json; from pathlib import Path; read=lambda n: json.loads(Path('evidence',n+'.json').read_text()); assert read('cached')['cache_hits']==63 and read('cached')['http_requests']==0; assert len({b['product_url'] for b in read('books')})==60 and read('broken')['failed_pages']==1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: w5-records-and-reports
+          path: scraper/evidence/
+          if-no-files-found: error

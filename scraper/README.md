@@ -19,3 +19,35 @@ python -m pip install -r requirements.txt
 ```console
 python -m src.main
 ```
+
+## Outputs and record schema
+
+The first run writes validated records to `output/books.json`, rejected records or failed URLs with reasons to `output/errors.json`, and metrics to `output/run-report.json`. A rerun replaces the JSON files and reuses the cached HTML with its original fetch time. The absolute product URL identifies each book.
+
+| Field | Type | Meaning |
+|---|---|---|
+| title | string | Product heading |
+| product_url | HTTPS URL | Canonical detail page |
+| price_text | string | Original GBP price |
+| price_gbp | number | Decimal price normalized for comparison |
+| availability_text | string | Stock notice from the product section |
+| rating_text | enum | One through Five |
+| description | string or null | Publisher description when available |
+| source_page | HTTPS URL | First catalogue page that linked this book |
+| fetched_at | timezone-aware timestamp | When the detail HTML was downloaded |
+
+## Politeness and limitations
+
+Requests are sequential and identify Rahul Thakur with a project link. They start at least 600 ms apart (longer when robots.txt sets a crawl delay). The connect and read timeouts are 8 and 15 seconds. A timeout or server error gets one retry. HTTP 403 and 404 are skipped. Only status 200 is parsed. The cache is excluded from Git.
+
+The catalogue embeds the records in server-rendered HTML, so the scraper uses no browser. A redesign that changes the product selectors may produce validation errors. I prefer an official API when available, collect only the required fields, and respect access rules, login boundaries and paywalls.
+
+## Reproduce the checkpoints
+
+```console
+python -m unittest discover -s tests -v
+python -m src.main
+python -m src.main --include-broken-test
+```
+
+The extra URL simulates a missing book locally. It leaves the 60 real records intact and produces one failure in the report. For the clean report, run the normal command again.
